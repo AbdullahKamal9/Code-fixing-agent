@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Code-Fixing Agent Demo</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    button { padding: 10px 16px; margin: 6px 6px 6px 0; cursor: pointer; }
+    #result { margin-top: 20px; padding: 16px; background: #f4f4f4; border-radius: 6px; white-space: pre-wrap; }
+    .pass { color: green; font-weight: bold; }
+    .fail { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>AI Code-Fixing Agent</h1>
+  <p>Click a demo to watch the agent find, fix, and verify a real bug.</p>
+  <button onclick="run('calculator_add')">Fix: Calculator Add Bug</button>
+  <button onclick="run('calculator_factorial')">Fix: Factorial Bug</button>
+  <button onclick="run('bubble_sort')">Fix: Bubble Sort Bug (real repo)</button>
+  <div id="result">Results will appear here.</div>
+
+  <script>
+    async function run(demoId) {
+  document.getElementById('result').innerText = "Running agent, please wait (10-20s)...";
+  const res = await fetch(`/run/${demoId}`, { method: "POST" });
+  const data = await res.json();
+
+  if (data.error) {
+    document.getElementById('result').innerHTML = `<span class="fail">${data.error}</span>`;
+    return;
+  }
+
+  const status = data.passed ? '<span class="pass">PASSED</span>' : '<span class="fail">FAILED</span>';
+  document.getElementById('result').innerHTML =
+    `<b>Demo:</b> ${data.demo_id}<br><b>Status:</b> ${status}<br><b>Time:</b> ${data.time_seconds}s<br><br><b>Agent report:</b><br>${data.agent_summary}`;
+}
+  </script>
+</body>
+</html>
